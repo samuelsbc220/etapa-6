@@ -1,0 +1,139 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+typedef struct {
+    char titulo[50];
+    char descricao[200];
+    int prioridade; // 1 - baixa, 2 - média, 3 - alta
+    int prazo;      // dias restantes
+} Tarefa;
+
+void cadastrar(Tarefa t[], int *n) {
+    if (*n >= MAX) {
+        printf("Limite de tarefas atingido!\n");
+        return;
+    }
+    
+    printf("\n--- Cadastro de Tarefa ---\n");
+    printf("Título: ");
+    fgets(t[*n].titulo, 50, stdin);
+    t[*n].titulo[strcspn(t[*n].titulo, "\n")] = 0;
+
+    printf("Descrição: ");
+    fgets(t[*n].descricao, 200, stdin);
+    t[*n].descricao[strcspn(t[*n].descricao, "\n")] = 0;
+
+    printf("Prioridade (1-baixa, 2-média, 3-alta): ");
+    scanf("%d", &t[*n].prioridade);
+
+    printf("Prazo (dias restantes): ");
+    scanf("%d", &t[*n].prazo);
+    getchar();
+
+    (*n)++;
+    printf("Tarefa cadastrada!\n");
+}
+
+void listar(Tarefa t[], int n) {
+    if (n == 0) {
+        printf("\nNenhuma tarefa cadastrada.\n");
+        return;
+    }
+
+    printf("\n--- Lista de Tarefas ---\n");
+    for (int i = 0; i < n; i++) {
+        printf("\nTarefa %d\n", i + 1);
+        printf("Título: %s\n", t[i].titulo);
+        printf("Descrição: %s\n", t[i].descricao);
+        printf("Prioridade: %d\n", t[i].prioridade);
+        printf("Prazo: %d dias -> %s\n", t[i].prazo, t[i].prazo <= 0 ? "VENCIDA" : "No prazo");
+    }
+}
+
+void editar(Tarefa t[], int n) {
+    int i;
+    listar(t, n);
+    if (n == 0) return;
+
+    printf("\nDigite o número da tarefa para editar: ");
+    scanf("%d", &i);
+    getchar();
+
+    i--; 
+    if (i < 0 || i >= n) {
+        printf("Tarefa inválida.\n");
+        return;
+    }
+
+    printf("\n--- Editando Tarefa %d ---\n", i + 1);
+    printf("Novo título: ");
+    fgets(t[i].titulo, 50, stdin);
+    t[i].titulo[strcspn(t[i].titulo, "\n")] = 0;
+
+    printf("Nova descrição: ");
+    fgets(t[i].descricao, 200, stdin);
+    t[i].descricao[strcspn(t[i].descricao, "\n")] = 0;
+
+    printf("Nova prioridade (1-3): ");
+    scanf("%d", &t[i].prioridade);
+
+    printf("Novo prazo: ");
+    scanf("%d", &t[i].prazo);
+    getchar();
+
+    printf("Tarefa atualizada!\n");
+}
+
+void remover(Tarefa t[], int *n) {
+    int i;
+    listar(t, *n);
+    if (*n == 0) return;
+
+    printf("\nDigite o número da tarefa para remover: ");
+    scanf("%d", &i);
+    getchar();
+    i--;
+
+    if (i < 0 || i >= *n) {
+        printf("Tarefa inválida.\n");
+        return;
+    }
+
+    for (int j = i; j < *n - 1; j++) {
+        t[j] = t[j + 1];
+    }
+    (*n)--;
+
+    printf("Tarefa removida!\n");
+}
+
+int main() {
+    Tarefa tarefas[MAX];
+    int qtd = 0;
+    int opcao;
+
+    do {
+        printf("\n===== MENU =====\n");
+        printf("1 - Cadastrar tarefa\n");
+        printf("2 - Listar tarefas\n");
+        printf("3 - Editar tarefa\n");
+        printf("4 - Remover tarefa\n");
+        printf("0 - Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &opcao);
+        getchar();
+
+        switch (opcao) {
+            case 1: cadastrar(tarefas, &qtd); break;
+            case 2: listar(tarefas, qtd); break;
+            case 3: editar(tarefas, qtd); break;
+            case 4: remover(tarefas, &qtd); break;
+            case 0: printf("Saindo...\n"); break;
+            default: printf("Opção inválida!\n");
+        }
+    } while (opcao != 0);
+
+    return 0;
+}
